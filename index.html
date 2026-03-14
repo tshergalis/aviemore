@@ -11,28 +11,28 @@
       position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #0a0a0f 0%, #0f1a2e 50%, #0a0a0f 100%);
-      color: #e8d5a3;
+      background: linear-gradient(135deg, #e8f0ff 0%, #f5f0ff 50%, #e8fff8 100%);
+      color: #1a1a2e;
     }
     #overlay h1 {
       font-size: clamp(1.4rem, 4vw, 2.2rem);
       letter-spacing: 0.25em;
       text-transform: uppercase;
       margin-bottom: 0.4rem;
-      color: #f5c842;
+      color: #4f8ef7;
     }
     #overlay .sub {
       font-size: 0.8rem;
       letter-spacing: 0.2em;
-      color: #8899bb;
+      color: #7a8ab0;
       margin-bottom: 3rem;
       text-transform: uppercase;
     }
     .btn {
       padding: 1rem 2.5rem;
-      border: 1px solid #f5c842;
+      border: 1px solid #4f8ef7;
       background: transparent;
-      color: #f5c842;
+      color: #4f8ef7;
       font-family: 'Courier New', monospace;
       font-size: 0.85rem;
       letter-spacing: 0.2em;
@@ -41,23 +41,23 @@
       transition: all 0.3s;
       margin: 0.5rem;
     }
-    .btn:hover, .btn:focus { background: #f5c842; color: #0a0a0f; }
-    .btn.primary { background: #f5c842; color: #0a0a0f; font-weight: bold; }
-    .btn.primary:hover { background: #e8d5a3; }
+    .btn:hover, .btn:focus { background: #4f8ef7; color: #ffffff; }
+    .btn.primary { background: #4f8ef7; color: #ffffff; font-weight: bold; }
+    .btn.primary:hover { background: #2a6ad4; }
     #status {
       position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-      color: #8899bb; font-size: 0.75rem; letter-spacing: 0.15em;
+      color: #7a8ab0; font-size: 0.75rem; letter-spacing: 0.15em;
       z-index: 20; text-align: center;
     }
     #hud {
       position: fixed; top: 1rem; left: 1rem; z-index: 20;
-      color: #f5c842; font-size: 0.7rem; letter-spacing: 0.1em;
+      color: #4f8ef7; font-size: 0.7rem; letter-spacing: 0.1em;
       display: none;
-      background: rgba(0,0,0,0.5); padding: 0.75rem 1rem; border-left: 2px solid #f5c842;
+      background: rgba(255,255,255,0.8); padding: 0.75rem 1rem; border-left: 2px solid #4f8ef7;
     }
     #controls-hint {
       position: fixed; bottom: 1.5rem; right: 1rem; z-index: 20;
-      color: #8899bb; font-size: 0.68rem; text-align: right;
+      color: #7a8ab0; font-size: 0.68rem; text-align: right;
       line-height: 1.8; display: none;
     }
     canvas { display: block; }
@@ -108,8 +108,8 @@ const controlsHint = document.getElementById('controls-hint');
 
 // ── Scene Setup ─────────────────────────────────────────────────────────────
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1a1e2e);
-scene.fog = new THREE.Fog(0x1a1e2e, 15, 40);
+scene.background = new THREE.Color(0xf0f2f8);
+scene.fog = new THREE.Fog(0xf0f2f8, 18, 45);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -120,268 +120,314 @@ renderer.xr.enabled = true;
 document.body.appendChild(renderer.domElement);
 
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 100);
-camera.position.set(0, 1.6, 3);
+camera.position.set(0, 1.6, 4);
 
 // XR rig
 const rig = new THREE.Group();
 rig.add(camera);
 scene.add(rig);
 
-// ── Materials ────────────────────────────────────────────────────────────────
-const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.8, metalness: 0.1 });
-const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x2e1a0a, roughness: 0.85 });
-const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a2218, roughness: 0.9 });
-const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e2235, roughness: 1.0 });
-const ceilMat = new THREE.MeshStandardMaterial({ color: 0x151825, roughness: 1.0 });
-const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf0ede0, roughness: 0.5 });
-const screenMat = new THREE.MeshStandardMaterial({ color: 0x0a1628, roughness: 0.3, metalness: 0.2 });
-const metalMat = new THREE.MeshStandardMaterial({ color: 0x888ea0, roughness: 0.3, metalness: 0.8 });
-const glassMat = new THREE.MeshStandardMaterial({ color: 0x8ab4cc, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.25 });
-const leatherMat = new THREE.MeshStandardMaterial({ color: 0x1a1008, roughness: 0.9 });
-const accentMat = new THREE.MeshStandardMaterial({ color: 0xf5c842, roughness: 0.4, metalness: 0.6, emissive: 0xf5c842, emissiveIntensity: 0.15 });
-const plantGreenMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 1.0 });
-const rugMat = new THREE.MeshStandardMaterial({ color: 0x3a2a4a, roughness: 1.0 });
-const glowMat = new THREE.MeshStandardMaterial({ color: 0xf5c842, emissive: 0xf5c842, emissiveIntensity: 1.0, roughness: 0.3 });
+// ── Materials ─────────────────────────────────────────────────────────────────
+const floorMat    = new THREE.MeshStandardMaterial({ color: 0xf0f2f5, roughness: 0.15, metalness: 0.05 });
+const wallMat     = new THREE.MeshStandardMaterial({ color: 0xf8f9fc, roughness: 0.9 });
+const ceilMat     = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0 });
+const metalMat    = new THREE.MeshStandardMaterial({ color: 0xc8cdd8, roughness: 0.2, metalness: 0.9 });
+const whiteMat    = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+const glassMat    = new THREE.MeshStandardMaterial({ color: 0xadd8f0, roughness: 0.02, metalness: 0.05, transparent: true, opacity: 0.18 });
+const deskMat     = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.3 });
+const chairMat    = new THREE.MeshStandardMaterial({ color: 0xe8eaf0, roughness: 0.6 });
+const screenMat   = new THREE.MeshStandardMaterial({ color: 0x05060a, roughness: 0.2, metalness: 0.3 });
 
-// ── Room ─────────────────────────────────────────────────────────────────────
+// Zone accent colours
+const SPACE_COL   = 0x4f8ef7; // blue
+const MAT_COL     = 0x00d4aa; // teal/green
+const BIO_COL     = 0xb06aff; // violet
+
+const spaceAccent = new THREE.MeshStandardMaterial({ color: SPACE_COL, emissive: SPACE_COL, emissiveIntensity: 0.55, roughness: 0.3 });
+const matAccent   = new THREE.MeshStandardMaterial({ color: MAT_COL,   emissive: MAT_COL,   emissiveIntensity: 0.55, roughness: 0.3 });
+const bioAccent   = new THREE.MeshStandardMaterial({ color: BIO_COL,   emissive: BIO_COL,   emissiveIntensity: 0.55, roughness: 0.3 });
+
+// Floor zone tiles
+const spaceFloor  = new THREE.MeshStandardMaterial({ color: 0xedf3ff, roughness: 0.15 });
+const matFloor    = new THREE.MeshStandardMaterial({ color: 0xedfff9, roughness: 0.15 });
+const bioFloor    = new THREE.MeshStandardMaterial({ color: 0xf5eeff, roughness: 0.15 });
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
 function box(w, h, d, mat, x, y, z, rx=0, ry=0, rz=0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
   m.rotation.set(rx, ry, rz);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  scene.add(m);
-  return m;
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m); return m;
 }
 function cyl(rt, rb, h, seg, mat, x, y, z) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
   m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  scene.add(m);
-  return m;
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m); return m;
+}
+function sphere(r, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 24), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; scene.add(m); return m;
+}
+function ring(ri, ro, mat, x, y, z, rx=0, ry=0) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry((ri+ro)/2, (ro-ri)/2, 8, 40), mat);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, 0);
+  scene.add(m); return m;
 }
 
-// Floor
-box(12, 0.1, 10, floorMat, 0, -0.05, 0);
-// Rug under desk area
-box(4, 0.02, 3, rugMat, 0, 0.06, 0.5);
-// Ceiling
-box(12, 0.1, 10, ceilMat, 0, 3.1, 0);
-// Back wall
-box(12, 3.2, 0.1, wallMat, 0, 1.55, -5);
-// Front wall (partial, with opening)
-box(4, 3.2, 0.1, wallMat, -4, 1.55, 5);
-box(4, 3.2, 0.1, wallMat, 4, 1.55, 5);
-// Left wall
-box(0.1, 3.2, 10, wallMat, -6, 1.55, 0);
-// Right wall
-box(0.1, 3.2, 10, wallMat, 6, 1.55, 0);
+// ── ROOM SHELL ────────────────────────────────────────────────────────────────
+// Wide open-plan: 18m wide × 12m deep, 3.5m ceiling
+const RW = 18, RD = 12, RH = 3.5;
 
-// Wainscoting / wall trim
-for (let z = -4.9; z <= 4.9; z += 2) {
-  box(0.05, 1.0, 0.1, accentMat, -5.94, 0.5, z);
-  box(0.05, 1.0, 0.1, accentMat, 5.94, 0.5, z);
+box(RW, 0.12, RD, floorMat, 0, -0.06, 0);           // floor
+box(RW, 0.08, RD, ceilMat,  0, RH+0.04, 0);         // ceiling
+box(RW, RH, 0.1, wallMat,   0, RH/2, -RD/2);        // back wall
+box(RW, RH, 0.1, wallMat,   0, RH/2,  RD/2);        // front wall
+box(0.1, RH, RD, wallMat,  -RW/2, RH/2, 0);         // left wall
+box(0.1, RH, RD, wallMat,   RW/2, RH/2, 0);         // right wall
+
+// Glossy floor grid lines (thin strips)
+for (let xi = -8; xi <= 8; xi += 2) box(0.02, 0.005, RD, new THREE.MeshStandardMaterial({ color: 0xd8dce8, roughness: 1 }), xi, 0.001, 0);
+for (let zi = -5; zi <= 5; zi += 2) box(RW, 0.005, 0.02, new THREE.MeshStandardMaterial({ color: 0xd8dce8, roughness: 1 }), 0, 0.001, zi);
+
+// ── ZONE FLOOR PADS ──────────────────────────────────────────────────────────
+// Space zone: left side,  z: -5 → -1   x: -8 → -2
+box(6, 0.015, 4, spaceFloor, -5, 0.002, -3);
+// Materials zone: centre, z: -5 → -1   x: -2 → 4
+box(6, 0.015, 4, matFloor,    1, 0.002, -3);
+// Bio zone: right side,   z: -5 → -1   x: 4 → 10
+box(6, 0.015, 4, bioFloor,    7, 0.002, -3);
+
+// ── ZONE DIVIDER PILLARS ─────────────────────────────────────────────────────
+// Slim glowing columns between zones
+[[-2, SPACE_COL, spaceAccent], [4, MAT_COL, matAccent]].forEach(([x, col, mat]) => {
+  cyl(0.06, 0.06, RH, 16, new THREE.MeshStandardMaterial({ color: 0xe0e4f0, roughness: 0.1, metalness: 0.8 }), x, RH/2, -3);
+  // Glowing ring at mid-height
+  ring(0.09, 0.13, mat, x, 1.8, -3, Math.PI/2, 0);
+  ring(0.09, 0.13, mat, x, 0.5, -3, Math.PI/2, 0);
+  const pl = new THREE.PointLight(col, 0.6, 3);
+  pl.position.set(x, 1.8, -3);
+  scene.add(pl);
+});
+
+// ── CEILING LIGHT SYSTEM ─────────────────────────────────────────────────────
+// White ambient light bars across ceiling
+[-6, -2, 2, 6].forEach(x => {
+  box(0.1, 0.04, RD * 0.85, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9 }), x, RH - 0.06, 0);
+  const rl = new THREE.RectAreaLight(0xffffff, 5, 0.08, RD * 0.85);
+  rl.position.set(x, RH - 0.1, 0); rl.rotation.x = Math.PI / 2;
+  scene.add(rl);
+});
+// Zone coloured accent ceiling strips
+const stripData = [[-5, SPACE_COL], [1, MAT_COL], [7, BIO_COL]];
+stripData.forEach(([x, col]) => {
+  box(4.5, 0.03, 0.08, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.0 }), x, RH - 0.04, -3);
+  const cl = new THREE.PointLight(col, 1.0, 5);
+  cl.position.set(x, RH - 0.2, -3); scene.add(cl);
+});
+
+// ── ZONE LABEL SIGNS (floating, backlit panels) ───────────────────────────────
+function zoneSign(label, x, acMat, col) {
+  // Backlit panel
+  const panel = box(2.6, 0.5, 0.06, new THREE.MeshStandardMaterial({ color: 0xf0f4ff, roughness: 0.3, metalness: 0.2 }), x, 2.8, -5.88);
+  // Glowing edge stripe
+  box(2.6, 0.06, 0.02, acMat, x, 2.56, -5.85);
+  box(2.6, 0.06, 0.02, acMat, x, 3.04, -5.85);
+  // Light behind sign
+  const sl = new THREE.PointLight(col, 1.2, 2.5);
+  sl.position.set(x, 2.8, -5.6); scene.add(sl);
+  // Canvas texture for text
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f0f4ff';
+  ctx.fillRect(0, 0, 512, 96);
+  ctx.fillStyle = '#' + col.toString(16).padStart(6, '0');
+  ctx.font = 'bold 52px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 256, 48);
+  const tex = new THREE.CanvasTexture(canvas);
+  const textMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.5, 0.45),
+    new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.4 })
+  );
+  textMesh.position.set(x, 2.8, -5.83);
+  scene.add(textMesh);
 }
-// Back wall accent panels
-box(3.8, 2.2, 0.05, new THREE.MeshStandardMaterial({ color: 0x151a2e, roughness: 1.0 }), 0, 1.3, -4.92);
-box(3.6, 2.0, 0.04, new THREE.MeshStandardMaterial({ color: 0x1e2440, roughness: 1.0 }), 0, 1.3, -4.90);
+zoneSign('SPACE',            -5, spaceAccent, SPACE_COL);
+zoneSign('MATERIALS SCIENCE', 1, matAccent,   MAT_COL);
+zoneSign('BIOCHEMISTRY',       7, bioAccent,   BIO_COL);
 
-// ── Ceiling Light Strips ──────────────────────────────────────────────────────
-[-1.5, 1.5].forEach(x => {
-  box(0.12, 0.04, 6, glowMat, x, 3.04, 0);
-  const l = new THREE.RectAreaLight(0xfff8e8, 4, 0.1, 5.5);
-  l.position.set(x, 3.0, 0);
-  l.rotation.x = Math.PI / 2;
-  scene.add(l);
-});
-
-// Pendant over desk
-const pendantGeo = new THREE.CylinderGeometry(0.18, 0.12, 0.22, 16, 1, true);
-const pendantMesh = new THREE.Mesh(pendantGeo, metalMat);
-pendantMesh.position.set(0, 2.5, -1.2);
-scene.add(pendantMesh);
-const pendantLight = new THREE.PointLight(0xfff5d0, 2.5, 4);
-pendantLight.position.set(0, 2.3, -1.2);
-pendantLight.castShadow = true;
-scene.add(pendantLight);
-
-// ── Desk ─────────────────────────────────────────────────────────────────────
-// Desktop surface
-box(2.8, 0.06, 1.1, darkWoodMat, 0, 0.76, -1.2);
-// Desk modesty panel (back)
-box(2.8, 0.6, 0.04, darkWoodMat, 0, 0.46, -1.72);
-// Desk legs
-[[-1.28, -1.1],[-1.28,-1.72],[1.28,-1.1],[1.28,-1.72]].forEach(([x,z]) => {
-  box(0.06, 0.76, 0.06, metalMat, x, 0.38, z);
-});
-// Desk drawer unit
-box(0.5, 0.6, 0.9, darkWoodMat, 0.95, 0.46, -1.3);
-
-// ── Monitors (triple setup) ──────────────────────────────────────────────────
-function monitor(x, z, angle) {
+// ── FUTURISTIC DESK FUNCTION ──────────────────────────────────────────────────
+function futuristicDesk(cx, cz, acMat, screenCol) {
+  // Desk surface - white glass-like
+  box(2.2, 0.05, 0.95, deskMat, cx, 0.75, cz);
+  // Thin leg frames
+  [[-0.95, -0.38],[0.95, -0.38],[-0.95, 0.38],[0.95, 0.38]].forEach(([dx, dz]) => {
+    box(0.04, 0.75, 0.04, metalMat, cx+dx, 0.375, cz+dz);
+  });
+  // Accent edge strip on desk front
+  box(2.2, 0.025, 0.02, acMat, cx, 0.775, cz + 0.485);
+  // Monitor
   const grp = new THREE.Group();
-  // Screen
-  const scr = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.02), screenMat);
-  scr.position.set(0, 0, 0);
-  grp.add(scr);
-  // Bezel
-  const bez = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.39, 0.025), metalMat);
-  bez.position.set(0, 0, -0.004);
-  grp.add(bez);
-  // Glow text on screen
-  const glowScr = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.27), new THREE.MeshStandardMaterial({
-    color: 0x1a3a6a, emissive: 0x1a3a6a, emissiveIntensity: 0.6, roughness: 0.5
-  }));
-  glowScr.position.set(0, 0, 0.012);
-  grp.add(glowScr);
-  // Stand neck
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.18, 0.04), metalMat);
-  neck.position.set(0, -0.27, 0.04);
+  // screen
+  const scrMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.018), screenMat);
+  grp.add(scrMesh);
+  // screen glow
+  const scrGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.36),
+    new THREE.MeshStandardMaterial({ color: screenCol, emissive: screenCol, emissiveIntensity: 0.7 }));
+  scrGlow.position.z = 0.012;
+  grp.add(scrGlow);
+  // thin bezel
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.45, 0.014),
+    new THREE.MeshStandardMaterial({ color: 0xe0e4f0, roughness: 0.1, metalness: 0.8 }));
+  bezel.position.set(0, 0, -0.008);
+  grp.add(bezel);
+  // arm
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.03), metalMat);
+  neck.position.set(0, -0.33, 0.02);
   grp.add(neck);
-  // Stand base
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.14), metalMat);
-  base.position.set(0, -0.36, 0.04);
-  grp.add(base);
-
-  grp.position.set(x, 1.1, z);
-  grp.rotation.y = angle;
+  grp.position.set(cx, 1.16, cz - 0.3);
   scene.add(grp);
-
-  // Screen glow light
-  const sl = new THREE.PointLight(0x2a5faa, 0.8, 0.6);
-  sl.position.set(x, 1.1, z + 0.1);
-  scene.add(sl);
+  // screen light
+  const ml = new THREE.PointLight(screenCol, 0.6, 0.8);
+  ml.position.set(cx, 1.16, cz - 0.2); scene.add(ml);
+  // Chair
+  box(0.55, 0.05, 0.5, chairMat, cx, 0.47, cz + 0.6);
+  box(0.55, 0.55, 0.05, chairMat, cx, 0.75, cz + 0.85);
+  cyl(0.035, 0.035, 0.42, 8, metalMat, cx, 0.22, cz + 0.6);
+  cyl(0.22, 0.25, 0.035, 6, metalMat, cx, 0.02, cz + 0.6);
 }
-monitor(0, -1.68, 0);
-monitor(-0.68, -1.62, 0.35);
-monitor(0.68, -1.62, -0.35);
+futuristicDesk(-5, -2.2, spaceAccent, SPACE_COL);
+futuristicDesk( 1, -2.2, matAccent,   MAT_COL);
+futuristicDesk( 7, -2.2, bioAccent,   BIO_COL);
 
-// ── Chair ────────────────────────────────────────────────────────────────────
-// Seat
-box(0.6, 0.06, 0.6, leatherMat, 0, 0.48, -0.2);
-// Back
-box(0.6, 0.7, 0.06, leatherMat, 0, 0.88, -0.5);
-// Armrests
-[-0.33, 0.33].forEach(x => {
-  box(0.06, 0.06, 0.5, metalMat, x, 0.62, -0.25);
-});
-// Pedestal
-cyl(0.04, 0.04, 0.42, 8, metalMat, 0, 0.23, -0.2);
-cyl(0.28, 0.32, 0.04, 5, metalMat, 0, 0.03, -0.2);
-
-// ── Bookshelf (left wall) ────────────────────────────────────────────────────
-box(0.18, 2.4, 0.85, darkWoodMat, -5.0, 1.2, -2);
-// Shelves
-[-0.05, 0.55, 1.15, 1.75].forEach(y => {
-  box(0.02, 0.03, 0.8, darkWoodMat, -4.92, y, -2);
-});
-// Books (colorful spines)
-const bookColors = [0xc0392b, 0x2980b9, 0x27ae60, 0x8e44ad, 0xf39c12, 0x16a085, 0xd35400, 0x2c3e50];
-let bx = -4.88;
-bookColors.forEach((c, i) => {
-  const bw = 0.04 + Math.random() * 0.03;
-  box(0.02, 0.28, bw, new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }), -4.88, 0.2 + Math.floor(i/4)*0.6, -1.7 + (i%4)*0.18);
-});
-
-// ── Credenza / Sideboard (right wall) ───────────────────────────────────────
-box(2.0, 0.9, 0.5, darkWoodMat, 4.5, 0.45, -2.5);
-box(2.0, 0.06, 0.5, woodMat, 4.5, 0.93, -2.5); // top slab
-
-// ── Whiteboard / Presentation Wall ──────────────────────────────────────────
-box(2.2, 1.3, 0.04, whiteMat, -2.5, 1.8, -4.93);
-box(2.24, 1.34, 0.02, metalMat, -2.5, 1.8, -4.96);
-// Lines on whiteboard
-[0.0, 0.3, 0.6, -0.3].forEach(dy => {
-  box(1.8, 0.015, 0.015, new THREE.MeshStandardMaterial({ color: 0xaab0c0 }), -2.5, 1.8 + dy, -4.90);
-});
-
-// ── Logo Sign on back wall ───────────────────────────────────────────────────
-// "RFP" letters in 3D on back wall
-function letterPanel(text, x) {
-  const g = new THREE.BoxGeometry(0.35, 0.35, 0.04);
-  const m = new THREE.Mesh(g, accentMat);
-  m.position.set(x, 1.9, -4.86);
-  scene.add(m);
+// ── SPACE ZONE PROPS ─────────────────────────────────────────────────────────
+// Floating planet / orbital model
+const planetMesh = sphere(0.28, new THREE.MeshStandardMaterial({ color: 0x3a7bd5, roughness: 0.6, metalness: 0.2, emissive: 0x1a3a7a, emissiveIntensity: 0.3 }), -5, 1.9, -4.2);
+ring(0.38, 0.44, spaceAccent, -5, 1.9, -4.2, Math.PI/6, 0.3);
+ring(0.52, 0.56, new THREE.MeshStandardMaterial({ color: 0xaabbff, emissive: 0xaabbff, emissiveIntensity: 0.3 }), -5, 1.9, -4.2, Math.PI/4, 0.1);
+// Satellite dish shape (cone + disc)
+cyl(0.0, 0.3, 0.18, 16, new THREE.MeshStandardMaterial({ color: 0xd0d8f0, roughness: 0.3, metalness: 0.6 }), -7, 1.0, -4.5);
+cyl(0.015, 0.015, 0.35, 8, metalMat, -7, 1.25, -4.5);
+// Star field panel on back wall
+box(5.5, 3.1, 0.04, new THREE.MeshStandardMaterial({ color: 0x020510, roughness: 1.0, emissive: 0x060d30, emissiveIntensity: 0.5 }), -5, 1.7, -5.93);
+// Small star dots (spheres)
+for (let i = 0; i < 18; i++) {
+  const sx = -7.5 + Math.random() * 5;
+  const sy = 0.5 + Math.random() * 2.8;
+  const sz = -5.9;
+  sphere(0.015 + Math.random() * 0.02, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1 }), sx, sy, sz);
 }
-letterPanel('R', -0.35);
-letterPanel('F', 0.0);
-letterPanel('P', 0.35);
-// Accent stripe
-box(1.4, 0.03, 0.03, accentMat, 0, 1.62, -4.86);
 
-// ── Plant (corner) ───────────────────────────────────────────────────────────
-cyl(0.18, 0.22, 0.4, 12, new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.9 }), -5.2, 0.2, 3.5);
-cyl(0.05, 0.05, 0.5, 8, plantGreenMat, -5.2, 0.65, 3.5);
-// Leaves (spheres)
-[[0,0.9,0],[0.2,0.75,0.15],[-0.2,0.78,0.1],[0,0.78,-0.15]].forEach(([dx,dy,dz]) => {
-  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), plantGreenMat);
-  leaf.scale.set(1, 1.3, 1);
-  leaf.position.set(-5.2+dx, dy, 3.5+dz);
-  scene.add(leaf);
+// ── MATERIALS SCIENCE ZONE PROPS ─────────────────────────────────────────────
+// Crystal / lattice structure (icosahedron)
+const crystalMat = new THREE.MeshStandardMaterial({ color: 0x00e5bb, emissive: 0x00c4a0, emissiveIntensity: 0.4, roughness: 0.1, metalness: 0.5, wireframe: false, transparent: true, opacity: 0.85 });
+const crystal = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), crystalMat);
+crystal.position.set(1, 1.85, -4.2);
+scene.add(crystal);
+// Lattice nodes
+[[0,0],[0.32,0.18],[-0.32,0.18],[0,-0.36]].forEach(([dx,dy]) => {
+  sphere(0.04, matAccent, 1 + dx, 1.85 + dy, -4.2);
+});
+// Sample trays on desk area
+[-0.4, 0, 0.4].forEach(dx => {
+  box(0.18, 0.02, 0.28, new THREE.MeshStandardMaterial({ color: 0xe0fff8, roughness: 0.3, metalness: 0.4 }), 1+dx, 0.79, -2.6);
+});
+// Wall panel (material samples grid)
+box(3.5, 2.4, 0.05, new THREE.MeshStandardMaterial({ color: 0xf0fff8, roughness: 0.5 }), 1, 1.7, -5.92);
+[[-1.0,-0.5],[-0.3,-0.5],[0.4,-0.5],[1.0,-0.5],[-1.0,0.2],[-0.3,0.2],[0.4,0.2],[1.0,0.2]].forEach(([dx,dy]) => {
+  box(0.28, 0.28, 0.04, new THREE.MeshStandardMaterial({ color: [0xaaffee,0x88ddcc,0x66bbaa,0x44aa99,0x22ccbb,0x11bbaa,0x55ddcc,0x33ccbb][Math.floor(Math.random()*8)], roughness: 0.3, metalness: 0.5 }), 1+dx, 1.7+dy, -5.89);
 });
 
-// Second plant (right side)
-cyl(0.14, 0.18, 0.35, 12, new THREE.MeshStandardMaterial({ color: 0x3d2a12, roughness: 0.9 }), 5.2, 0.17, 3.5);
-const tallPlant = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.2, 8), plantGreenMat);
-tallPlant.position.set(5.2, 0.95, 3.5);
-scene.add(tallPlant);
-
-// ── Coffee Table + Seating Area ─────────────────────────────────────────────
-box(0.9, 0.04, 0.6, woodMat, 3.0, 0.4, 1.5);
-// Legs
-[[-0.38,-0.28],[0.38,-0.28],[-0.38,0.28],[0.38,0.28]].forEach(([x,z]) => {
-  box(0.03, 0.4, 0.03, metalMat, 3.0+x, 0.2, 1.5+z);
+// ── BIOCHEMISTRY ZONE PROPS ───────────────────────────────────────────────────
+// DNA double helix (series of spheres + connectors)
+const helixMat1 = new THREE.MeshStandardMaterial({ color: BIO_COL, emissive: BIO_COL, emissiveIntensity: 0.5, roughness: 0.3 });
+const helixMat2 = new THREE.MeshStandardMaterial({ color: 0xff88cc, emissive: 0xff44aa, emissiveIntensity: 0.4, roughness: 0.3 });
+for (let i = 0; i < 18; i++) {
+  const t = i / 17;
+  const angle = t * Math.PI * 4;
+  const y = 0.6 + t * 2.0;
+  const r = 0.2;
+  sphere(0.055, helixMat1, 7 + Math.cos(angle) * r, y, -4.2 + Math.sin(angle) * r * 0.6);
+  sphere(0.055, helixMat2, 7 + Math.cos(angle + Math.PI) * r, y, -4.2 + Math.sin(angle + Math.PI) * r * 0.6);
+  if (i % 3 === 0) {
+    box(0.38, 0.015, 0.015, new THREE.MeshStandardMaterial({ color: 0xeeaaff, emissive: 0xcc88ff, emissiveIntensity: 0.4 }), 7, y, -4.2);
+  }
+}
+// Flask / beaker shapes
+cyl(0.08, 0.12, 0.25, 16, new THREE.MeshStandardMaterial({ color: 0xddeeff, roughness: 0.05, metalness: 0.0, transparent: true, opacity: 0.7 }), 6.5, 0.9, -2.5);
+cyl(0.09, 0.09, 0.22, 16, new THREE.MeshStandardMaterial({ color: 0xeeffdd, roughness: 0.05, transparent: true, opacity: 0.6 }), 7.2, 0.88, -2.5);
+sphere(0.1, new THREE.MeshStandardMaterial({ color: 0xffddee, roughness: 0.05, transparent: true, opacity: 0.6 }), 7.8, 0.88, -2.4);
+// Bio wall panel
+box(3.5, 2.4, 0.05, new THREE.MeshStandardMaterial({ color: 0xfdf0ff, roughness: 0.5 }), 7, 1.7, -5.92);
+// Circuit-like lines on bio wall
+[-0.6, 0, 0.6].forEach(dx => {
+  box(0.01, 1.8, 0.02, new THREE.MeshStandardMaterial({ color: BIO_COL, emissive: BIO_COL, emissiveIntensity: 0.5 }), 7+dx, 1.7, -5.89);
 });
-// Two small sofas
-box(1.0, 0.5, 0.45, leatherMat, 3.0, 0.25, 2.4);
-box(1.0, 0.45, 0.1, leatherMat, 3.0, 0.47, 2.62);
-box(1.0, 0.5, 0.45, leatherMat, 3.0, 0.25, 0.55);
-box(1.0, 0.45, 0.1, leatherMat, 3.0, 0.47, 0.33);
+[-0.5, 0, 0.5].forEach(dy => {
+  box(2.8, 0.01, 0.02, new THREE.MeshStandardMaterial({ color: BIO_COL, emissive: BIO_COL, emissiveIntensity: 0.3 }), 7, 1.7+dy, -5.89);
+});
 
-// ── Decorative objects ────────────────────────────────────────────────────────
-// Desk lamp
-cyl(0.02, 0.02, 0.35, 8, metalMat, -0.9, 0.95, -1.45);
-const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.15, 12, 1, true), metalMat);
-lampHead.position.set(-0.9, 1.15, -1.45);
-lampHead.rotation.x = Math.PI;
-scene.add(lampHead);
-const deskLight = new THREE.PointLight(0xfff8d0, 1.5, 1.5);
-deskLight.position.set(-0.9, 1.05, -1.45);
-scene.add(deskLight);
+// ── SHARED COLLABORATION AREA (front / centre) ────────────────────────────────
+// Long conference table
+box(5.0, 0.06, 1.2, deskMat, 0, 0.75, 2.5);
+[[-2.1,-0.5],[2.1,-0.5],[-2.1,0.5],[2.1,0.5]].forEach(([dx,dz]) => {
+  box(0.05, 0.75, 0.05, metalMat, dx, 0.375, 2.5+dz);
+});
+// Chairs around table
+[-1.5,-0.5,0.5,1.5].forEach(dx => {
+  box(0.5, 0.04, 0.45, chairMat, dx, 0.46, 3.4);
+  box(0.5, 0.04, 0.45, chairMat, dx, 0.46, 1.6);
+  box(0.5, 0.45, 0.04, chairMat, dx, 0.69, 3.62);
+  box(0.5, 0.45, 0.04, chairMat, dx, 0.69, 1.38);
+  cyl(0.03, 0.03, 0.42, 8, metalMat, dx, 0.22, 3.4);
+  cyl(0.03, 0.03, 0.42, 8, metalMat, dx, 0.22, 1.6);
+});
+// Central table light strip
+box(4.5, 0.02, 0.08, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.8 }), 0, 0.79, 2.5);
+const tableLight = new THREE.PointLight(0xffffff, 1.5, 3.5);
+tableLight.position.set(0, 1.8, 2.5); scene.add(tableLight);
 
-// Globe on credenza
-const globe = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0x1a4f7a, roughness: 0.6, metalness: 0.2 }));
-globe.position.set(4.5, 1.07, -2.5);
-scene.add(globe);
-cyl(0.01, 0.01, 0.15, 8, metalMat, 4.5, 0.99, -2.5);
+// Large display screen on front wall
+box(4.5, 2.0, 0.06, screenMat, 0, 2.1, 5.91);
+box(4.5, 2.0, 0.02, new THREE.MeshStandardMaterial({ color: 0x0a1a3a, emissive: 0x0a1a4a, emissiveIntensity: 0.5 }), 0, 2.1, 5.88);
+box(4.55, 2.06, 0.04, metalMat, 0, 2.1, 5.94);
 
-// Paper / notebook on desk
-box(0.26, 0.01, 0.34, whiteMat, 0.4, 0.8, -1.3);
-box(0.24, 0.02, 0.15, new THREE.MeshStandardMaterial({ color: 0x1a1a2a }), -0.5, 0.8, -1.35);
+// ── WINDOWS (large, light-filled) ────────────────────────────────────────────
+// Right wall windows
+[-2, 2].forEach(z => {
+  box(0.06, 1.8, 2.5, glassMat, 8.94, 1.9, z);
+  const wl = new THREE.RectAreaLight(0xe8f4ff, 4, 2.5, 1.8);
+  wl.position.set(8.5, 1.9, z); wl.rotation.y = -Math.PI/2; scene.add(wl);
+  box(0.02, 1.85, 2.55, new THREE.MeshStandardMaterial({ color: 0xc8d8f0, roughness: 0.02, transparent: true, opacity: 0.12 }), 8.95, 1.9, z);
+});
+// Left wall windows
+[-2, 2].forEach(z => {
+  box(0.06, 1.8, 2.5, glassMat, -8.94, 1.9, z);
+  const wl = new THREE.RectAreaLight(0xe8f4ff, 4, 2.5, 1.8);
+  wl.position.set(-8.5, 1.9, z); wl.rotation.y = Math.PI/2; scene.add(wl);
+});
 
-// ── Lighting ─────────────────────────────────────────────────────────────────
-const ambient = new THREE.AmbientLight(0x1a2040, 1.2);
+// ── LIGHTING ──────────────────────────────────────────────────────────────────
+const ambient = new THREE.AmbientLight(0xffffff, 1.8);
 scene.add(ambient);
 
-const sun = new THREE.DirectionalLight(0xfff5e0, 0.8);
-sun.position.set(-3, 6, 3);
+const sun = new THREE.DirectionalLight(0xfff8f0, 1.0);
+sun.position.set(5, 8, 4);
 sun.castShadow = true;
-sun.shadow.mapSize.width = 2048;
-sun.shadow.mapSize.height = 2048;
+sun.shadow.mapSize.width = 2048; sun.shadow.mapSize.height = 2048;
 scene.add(sun);
 
-// Window (right wall, implied)
-const winGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5), new THREE.MeshStandardMaterial({
-  color: 0x8ab4cc, emissive: 0x4a8ab4, emissiveIntensity: 0.6, transparent: true, opacity: 0.4, side: THREE.DoubleSide
-}));
-winGlow.position.set(5.9, 1.5, 1);
-winGlow.rotation.y = Math.PI / 2;
-scene.add(winGlow);
-const windowLight = new THREE.RectAreaLight(0xb0d4f0, 3, 2, 1.5);
-windowLight.position.set(5.5, 1.5, 1);
-windowLight.rotation.y = -Math.PI / 2;
-scene.add(windowLight);
+// Animatables
+const pendantLight = new THREE.PointLight(0xffffff, 0.5, 4);
+pendantLight.position.set(0, 3.2, 0); scene.add(pendantLight);
+
+const globe = crystal; // reuse reference for animation
 
 // ── Window resize ────────────────────────────────────────────────────────────
 window.addEventListener('resize', () => {
@@ -478,22 +524,22 @@ function updateXRControls(dt, frame) {
 }
 
 function clampRig() {
-  rig.position.x = Math.max(-5.5, Math.min(5.5, rig.position.x));
-  rig.position.z = Math.max(-4.7, Math.min(4.7, rig.position.z));
+  rig.position.x = Math.max(-8.5, Math.min(8.5, rig.position.x));
+  rig.position.z = Math.max(-5.8, Math.min(5.8, rig.position.z));
   rig.position.y = 0;
 }
 
 // ── Animations ────────────────────────────────────────────────────────────────
 let lastTime = 0;
 function animate(time, frame) {
-  const dt = Math.min((time - lastTime) / 1000, 0.1); // cap dt to avoid jumps
+  const dt = Math.min((time - lastTime) / 1000, 0.1);
   lastTime = time;
   updateDesktopControls(dt);
   updateXRControls(dt, frame);
-  // Subtle globe spin
-  if (globe) globe.rotation.y += 0.003;
-  // Pendant light flicker (very subtle)
-  pendantLight.intensity = 2.4 + Math.sin(time * 0.001) * 0.1;
+  // Spin the crystal / icosahedron
+  if (crystal) { crystal.rotation.y += 0.008; crystal.rotation.x += 0.004; }
+  // Spin the planet
+  if (planetMesh) planetMesh.rotation.y += 0.005;
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(animate);
