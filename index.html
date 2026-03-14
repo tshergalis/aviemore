@@ -11,8 +11,8 @@
       position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #e8f0ff 0%, #f5f0ff 50%, #e8fff8 100%);
-      color: #1a1a2e;
+      background: linear-gradient(135deg, #060810 0%, #0d1228 50%, #080d1a 100%);
+      color: #c8d8f0;
     }
     #overlay h1 {
       font-size: clamp(1.4rem, 4vw, 2.2rem);
@@ -24,7 +24,7 @@
     #overlay .sub {
       font-size: 0.8rem;
       letter-spacing: 0.2em;
-      color: #7a8ab0;
+      color: #4a5a80;
       margin-bottom: 3rem;
       text-transform: uppercase;
     }
@@ -41,23 +41,23 @@
       transition: all 0.3s;
       margin: 0.5rem;
     }
-    .btn:hover, .btn:focus { background: #4f8ef7; color: #ffffff; }
-    .btn.primary { background: #4f8ef7; color: #ffffff; font-weight: bold; }
-    .btn.primary:hover { background: #2a6ad4; }
+    .btn:hover, .btn:focus { background: #4f8ef7; color: #060810; }
+    .btn.primary { background: #4f8ef7; color: #060810; font-weight: bold; }
+    .btn.primary:hover { background: #7ab0ff; }
     #status {
       position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-      color: #7a8ab0; font-size: 0.75rem; letter-spacing: 0.15em;
+      color: #4a5a80; font-size: 0.75rem; letter-spacing: 0.15em;
       z-index: 20; text-align: center;
     }
     #hud {
       position: fixed; top: 1rem; left: 1rem; z-index: 20;
       color: #4f8ef7; font-size: 0.7rem; letter-spacing: 0.1em;
       display: none;
-      background: rgba(255,255,255,0.8); padding: 0.75rem 1rem; border-left: 2px solid #4f8ef7;
+      background: rgba(6,8,16,0.85); padding: 0.75rem 1rem; border-left: 2px solid #4f8ef7;
     }
     #controls-hint {
       position: fixed; bottom: 1.5rem; right: 1rem; z-index: 20;
-      color: #7a8ab0; font-size: 0.68rem; text-align: right;
+      color: #4a5a80; font-size: 0.68rem; text-align: right;
       line-height: 1.8; display: none;
     }
     canvas { display: block; }
@@ -108,8 +108,8 @@ const controlsHint = document.getElementById('controls-hint');
 
 // ── Scene Setup ─────────────────────────────────────────────────────────────
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf0f2f8);
-scene.fog = new THREE.Fog(0xf0f2f8, 18, 45);
+scene.background = new THREE.Color(0x0d0f18);
+scene.fog = new THREE.Fog(0x0d0f18, 18, 42);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -128,15 +128,15 @@ rig.add(camera);
 scene.add(rig);
 
 // ── Materials ─────────────────────────────────────────────────────────────────
-const floorMat    = new THREE.MeshStandardMaterial({ color: 0xf0f2f5, roughness: 0.15, metalness: 0.05 });
-const wallMat     = new THREE.MeshStandardMaterial({ color: 0xf8f9fc, roughness: 0.9 });
-const ceilMat     = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0 });
-const metalMat    = new THREE.MeshStandardMaterial({ color: 0xc8cdd8, roughness: 0.2, metalness: 0.9 });
-const whiteMat    = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-const glassMat    = new THREE.MeshStandardMaterial({ color: 0xadd8f0, roughness: 0.02, metalness: 0.05, transparent: true, opacity: 0.18 });
-const deskMat     = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.3 });
-const chairMat    = new THREE.MeshStandardMaterial({ color: 0xe8eaf0, roughness: 0.6 });
-const screenMat   = new THREE.MeshStandardMaterial({ color: 0x05060a, roughness: 0.2, metalness: 0.3 });
+const floorMat    = new THREE.MeshStandardMaterial({ color: 0x0a0c14, roughness: 0.15, metalness: 0.4 });
+const wallMat     = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+const ceilMat     = new THREE.MeshStandardMaterial({ color: 0x0c0e1a, roughness: 1.0 });
+const metalMat    = new THREE.MeshStandardMaterial({ color: 0x6a7080, roughness: 0.2, metalness: 0.9 });
+const whiteMat    = new THREE.MeshStandardMaterial({ color: 0xdde3f0, roughness: 0.4 });
+const glassMat    = new THREE.MeshStandardMaterial({ color: 0x4a8ab0, roughness: 0.02, metalness: 0.05, transparent: true, opacity: 0.22 });
+const deskMat     = new THREE.MeshStandardMaterial({ color: 0x1a2035, roughness: 0.15, metalness: 0.5 });
+const chairMat    = new THREE.MeshStandardMaterial({ color: 0x1c2030, roughness: 0.7 });
+const screenMat   = new THREE.MeshStandardMaterial({ color: 0x020408, roughness: 0.2, metalness: 0.3 });
 
 // Zone accent colours
 const SPACE_COL   = 0x4f8ef7; // blue
@@ -148,9 +148,9 @@ const matAccent   = new THREE.MeshStandardMaterial({ color: MAT_COL,   emissive:
 const bioAccent   = new THREE.MeshStandardMaterial({ color: BIO_COL,   emissive: BIO_COL,   emissiveIntensity: 0.55, roughness: 0.3 });
 
 // Floor zone tiles
-const spaceFloor  = new THREE.MeshStandardMaterial({ color: 0xedf3ff, roughness: 0.15 });
-const matFloor    = new THREE.MeshStandardMaterial({ color: 0xedfff9, roughness: 0.15 });
-const bioFloor    = new THREE.MeshStandardMaterial({ color: 0xf5eeff, roughness: 0.15 });
+const spaceFloor  = new THREE.MeshStandardMaterial({ color: 0x0a1020, roughness: 0.15, metalness: 0.3 });
+const matFloor    = new THREE.MeshStandardMaterial({ color: 0x081810, roughness: 0.15, metalness: 0.3 });
+const bioFloor    = new THREE.MeshStandardMaterial({ color: 0x100818, roughness: 0.15, metalness: 0.3 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function box(w, h, d, mat, x, y, z, rx=0, ry=0, rz=0) {
@@ -414,10 +414,10 @@ box(4.55, 2.06, 0.04, metalMat, 0, 2.1, 5.94);
 });
 
 // ── LIGHTING ──────────────────────────────────────────────────────────────────
-const ambient = new THREE.AmbientLight(0xffffff, 1.8);
+const ambient = new THREE.AmbientLight(0x0d1530, 2.0);
 scene.add(ambient);
 
-const sun = new THREE.DirectionalLight(0xfff8f0, 1.0);
+const sun = new THREE.DirectionalLight(0x8899cc, 0.4);
 sun.position.set(5, 8, 4);
 sun.castShadow = true;
 sun.shadow.mapSize.width = 2048; sun.shadow.mapSize.height = 2048;
@@ -477,46 +477,58 @@ function updateDesktopControls(dt) {
 }
 
 // ── XR Controller / Thumbstick Controls ──────────────────────────────────────
-// Left stick  = move (axes 2,3)  — translate rig in camera-facing direction
-// Right stick = turn (axis 2)    — smooth yaw of entire rig
-const MOVE_SPEED = 2.5;   // m/s
-const TURN_SPEED = 1.8;   // rad/s
-const DEAD_ZONE  = 0.18;  // ignore stick drift
+// Quest Touch controllers axis layout:
+//   axes[0] = touchpad X (unused on Touch)
+//   axes[1] = touchpad Y (unused on Touch)
+//   axes[2] = thumbstick X  ← we use this
+//   axes[3] = thumbstick Y  ← we use this
+// Left controller  → translate (walk/strafe)
+// Right controller → rotate (yaw)
+const MOVE_SPEED = 2.5;
+const TURN_SPEED = 1.6;
+const DEAD_ZONE  = 0.15;
+
+function readAxis(axes, idx) {
+  const v = axes[idx] ?? 0;
+  return Math.abs(v) > DEAD_ZONE ? v : 0;
+}
 
 function updateXRControls(dt, frame) {
   if (!renderer.xr.isPresenting || !frame) return;
-
   const session = renderer.xr.getSession();
   if (!session) return;
 
-  // Direction player is facing = head look direction projected onto XZ plane
+  // Head-relative forward direction (projected onto XZ plane)
   const camQuat = new THREE.Quaternion();
   camera.getWorldQuaternion(camQuat);
-  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camQuat);
+  // Also factor in rig yaw so turning works correctly
+  const rigQuat = new THREE.Quaternion();
+  rig.getWorldQuaternion(rigQuat);
+
+  const forward = new THREE.Vector3(0, 0, -1)
+    .applyQuaternion(camQuat);
   forward.y = 0;
   if (forward.lengthSq() > 0.001) forward.normalize();
-  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+  const right = new THREE.Vector3()
+    .crossVectors(forward, new THREE.Vector3(0, 1, 0))
+    .normalize();
 
   for (const source of session.inputSources) {
     if (!source.gamepad) continue;
     const axes = source.gamepad.axes;
 
-    // Quest controllers expose thumbstick on axes[2] (X) and axes[3] (Y).
-    // Fall back to axes[0]/[1] for other gamepads.
-    const stickX = Math.abs(axes[2] ?? 0) > DEAD_ZONE ? axes[2] : (Math.abs(axes[0] ?? 0) > DEAD_ZONE ? axes[0] : 0);
-    const stickY = Math.abs(axes[3] ?? 0) > DEAD_ZONE ? axes[3] : (Math.abs(axes[1] ?? 0) > DEAD_ZONE ? axes[1] : 0);
-
     if (source.handedness === 'left') {
-      // Left stick → strafe + walk
-      rig.position.addScaledVector(forward, -stickY * MOVE_SPEED * dt);
-      rig.position.addScaledVector(right,    stickX * MOVE_SPEED * dt);
+      // axes[2] = thumbstick X (strafe), axes[3] = thumbstick Y (walk)
+      const moveX = readAxis(axes, 2);
+      const moveY = readAxis(axes, 3);
+      if (moveY !== 0) rig.position.addScaledVector(forward, -moveY * MOVE_SPEED * dt);
+      if (moveX !== 0) rig.position.addScaledVector(right,    moveX * MOVE_SPEED * dt);
     }
 
     if (source.handedness === 'right') {
-      // Right stick X → smooth yaw (rotate rig so head follows)
-      if (Math.abs(stickX) > DEAD_ZONE) {
-        rig.rotation.y -= stickX * TURN_SPEED * dt;
-      }
+      // axes[2] = thumbstick X (turn left/right)
+      const turnX = readAxis(axes, 2);
+      if (turnX !== 0) rig.rotation.y -= turnX * TURN_SPEED * dt;
     }
   }
 
