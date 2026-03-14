@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Virtual Office — Range Finder Partners</title>
+  <title>Aviemore Venture Studio</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0a0a0f; overflow: hidden; font-family: 'Courier New', monospace; }
+    body { background: #060810; overflow: hidden; font-family: 'Courier New', monospace; }
     #overlay {
       position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column;
@@ -15,50 +15,31 @@
       color: #c8d8f0;
     }
     #overlay h1 {
-      font-size: clamp(1.4rem, 4vw, 2.2rem);
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      margin-bottom: 0.4rem;
-      color: #4f8ef7;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      letter-spacing: 0.25em; text-transform: uppercase;
+      margin-bottom: 0.4rem; color: #4f8ef7;
     }
     #overlay .sub {
-      font-size: 0.8rem;
-      letter-spacing: 0.2em;
-      color: #4a5a80;
-      margin-bottom: 3rem;
-      text-transform: uppercase;
+      font-size: 0.78rem; letter-spacing: 0.2em; color: #4a5a80;
+      margin-bottom: 3rem; text-transform: uppercase;
     }
     .btn {
-      padding: 1rem 2.5rem;
-      border: 1px solid #4f8ef7;
-      background: transparent;
-      color: #4f8ef7;
-      font-family: 'Courier New', monospace;
-      font-size: 0.85rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all 0.3s;
-      margin: 0.5rem;
+      padding: 0.9rem 2.2rem; border: 1px solid #4f8ef7;
+      background: transparent; color: #4f8ef7;
+      font-family: 'Courier New', monospace; font-size: 0.82rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.25s; margin: 0.4rem;
     }
-    .btn:hover, .btn:focus { background: #4f8ef7; color: #060810; }
+    .btn:hover { background: #4f8ef7; color: #060810; }
     .btn.primary { background: #4f8ef7; color: #060810; font-weight: bold; }
-    .btn.primary:hover { background: #7ab0ff; }
     #status {
-      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-      color: #4a5a80; font-size: 0.75rem; letter-spacing: 0.15em;
-      z-index: 20; text-align: center;
+      position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+      color: #4a5a80; font-size: 0.72rem; z-index: 20; text-align: center;
     }
-    #hud {
-      position: fixed; top: 1rem; left: 1rem; z-index: 20;
-      color: #4f8ef7; font-size: 0.7rem; letter-spacing: 0.1em;
-      display: none;
-      background: rgba(6,8,16,0.85); padding: 0.75rem 1rem; border-left: 2px solid #4f8ef7;
-    }
-    #controls-hint {
-      position: fixed; bottom: 1.5rem; right: 1rem; z-index: 20;
-      color: #4a5a80; font-size: 0.68rem; text-align: right;
-      line-height: 1.8; display: none;
+    #hint {
+      position: fixed; bottom: 1rem; right: 1rem; z-index: 20;
+      color: #4a5a80; font-size: 0.65rem; text-align: right;
+      line-height: 1.9; display: none;
     }
     canvas { display: block; }
   </style>
@@ -67,528 +48,397 @@
 
 <div id="overlay">
   <h1>Aviemore Venture Studio</h1>
-  <div class="sub">Virtual Command Centre · WebXR</div>
-  <button class="btn primary" id="enterVR">⬡ Enter VR (Oculus)</button>
-  <button class="btn" id="enterDesktop">Enter Desktop 3D</button>
-  <p style="margin-top:2rem; font-size:0.68rem; color:#556; max-width:360px; text-align:center; line-height:1.7;">
-    On your Quest: Open Meta Quest Browser → navigate to this file → tap Enter VR.<br>
-    Desktop: use mouse to look around, WASD / arrow keys to move.
+  <div class="sub">Virtual Command Centre &middot; WebXR</div>
+  <button class="btn primary" id="btnVR">&#11041; Enter VR (Oculus)</button>
+  <button class="btn" id="btnDesktop">Enter Desktop 3D</button>
+  <p style="margin-top:1.8rem;font-size:0.65rem;color:#334;max-width:340px;text-align:center;line-height:1.8;">
+    On Quest: Open Meta Quest Browser &rarr; navigate to this page &rarr; tap Enter VR.<br>
+    Desktop: click scene to lock pointer, WASD to move, mouse to look.
   </p>
 </div>
-
-<div id="hud">
-  AVIEMORE VENTURE STUDIO<br>
-  <span id="hud-pos">Position: 0, 0, 0</span>
-</div>
-<div id="controls-hint">
-  W/↑ Forward &nbsp; S/↓ Back<br>
-  A/← Left &nbsp; D/→ Right<br>
-  Mouse: Look around<br>
-  Click canvas to lock pointer
-</div>
-
 <div id="status"></div>
+<div id="hint">
+  W/&uarr; Forward &nbsp; S/&darr; Back<br>
+  A/&larr; Left &nbsp; D/&rarr; Right<br>
+  Mouse: look &nbsp; Click: lock pointer
+</div>
 
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js"
-  }
-}
+{ "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js" } }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
 
-const overlay = document.getElementById('overlay');
-const statusEl = document.getElementById('status');
-const hud = document.getElementById('hud');
-const hudPos = document.getElementById('hud-pos');
-const controlsHint = document.getElementById('controls-hint');
-
-// ── Scene Setup ─────────────────────────────────────────────────────────────
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0d0f18);
-scene.fog = new THREE.Fog(0x0d0f18, 18, 42);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
+// ── RENDERER ─────────────────────────────────────────────────────────────────
+// Key Quest optimizations:
+// - antialias: false   saves ~20% GPU
+// - shadowMap: false   saves ~30% GPU (biggest win)
+// - pixelRatio capped  prevents 2x overdraw on Quest
+// - powerPreference    requests the high-performance GPU
+const renderer = new THREE.WebGLRenderer({
+  antialias: false,
+  powerPreference: 'high-performance',
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = false;
 renderer.xr.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 100);
-camera.position.set(0, 1.6, 4);
+// ── SCENE ────────────────────────────────────────────────────────────────────
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060810);
+scene.fog = new THREE.Fog(0x060810, 16, 36);
 
-// XR rig
+// ── CAMERA + RIG ─────────────────────────────────────────────────────────────
+const camera = new THREE.PerspectiveCamera(80, innerWidth / innerHeight, 0.05, 50);
+camera.position.set(0, 1.6, 4);
 const rig = new THREE.Group();
 rig.add(camera);
 scene.add(rig);
 
-// ── Materials ─────────────────────────────────────────────────────────────────
-const floorMat    = new THREE.MeshStandardMaterial({ color: 0x0a0c14, roughness: 0.15, metalness: 0.4 });
-const wallMat     = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
-const ceilMat     = new THREE.MeshStandardMaterial({ color: 0x0c0e1a, roughness: 1.0 });
-const metalMat    = new THREE.MeshStandardMaterial({ color: 0x6a7080, roughness: 0.2, metalness: 0.9 });
-const whiteMat    = new THREE.MeshStandardMaterial({ color: 0xdde3f0, roughness: 0.4 });
-const glassMat    = new THREE.MeshStandardMaterial({ color: 0x4a8ab0, roughness: 0.02, metalness: 0.05, transparent: true, opacity: 0.22 });
-const deskMat     = new THREE.MeshStandardMaterial({ color: 0x1a2035, roughness: 0.15, metalness: 0.5 });
-const chairMat    = new THREE.MeshStandardMaterial({ color: 0x1c2030, roughness: 0.7 });
-const screenMat   = new THREE.MeshStandardMaterial({ color: 0x020408, roughness: 0.2, metalness: 0.3 });
+// ── LIGHTING ─────────────────────────────────────────────────────────────────
+// Only 5 lights total — far fewer than before.
+// MeshLambertMaterial does not calculate per-fragment specular,
+// so it is ~3x cheaper than MeshStandardMaterial on mobile.
+scene.add(new THREE.AmbientLight(0x111828, 3.5));
+scene.add(new THREE.HemisphereLight(0x203060, 0x050810, 1.2));
 
-// Zone accent colours
-const SPACE_COL   = 0x4f8ef7; // blue
-const MAT_COL     = 0x00d4aa; // teal/green
-const BIO_COL     = 0xb06aff; // violet
-
-const spaceAccent = new THREE.MeshStandardMaterial({ color: SPACE_COL, emissive: SPACE_COL, emissiveIntensity: 0.55, roughness: 0.3 });
-const matAccent   = new THREE.MeshStandardMaterial({ color: MAT_COL,   emissive: MAT_COL,   emissiveIntensity: 0.55, roughness: 0.3 });
-const bioAccent   = new THREE.MeshStandardMaterial({ color: BIO_COL,   emissive: BIO_COL,   emissiveIntensity: 0.55, roughness: 0.3 });
-
-// Floor zone tiles
-const spaceFloor  = new THREE.MeshStandardMaterial({ color: 0x0a1020, roughness: 0.15, metalness: 0.3 });
-const matFloor    = new THREE.MeshStandardMaterial({ color: 0x081810, roughness: 0.15, metalness: 0.3 });
-const bioFloor    = new THREE.MeshStandardMaterial({ color: 0x100818, roughness: 0.15, metalness: 0.3 });
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-function box(w, h, d, mat, x, y, z, rx=0, ry=0, rz=0) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  m.rotation.set(rx, ry, rz);
-  m.castShadow = true; m.receiveShadow = true;
-  scene.add(m); return m;
-}
-function cyl(rt, rb, h, seg, mat, x, y, z) {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-  m.position.set(x, y, z);
-  m.castShadow = true; m.receiveShadow = true;
-  scene.add(m); return m;
-}
-function sphere(r, mat, x, y, z) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 24), mat);
-  m.position.set(x, y, z);
-  m.castShadow = true; scene.add(m); return m;
-}
-function ring(ri, ro, mat, x, y, z, rx=0, ry=0) {
-  const m = new THREE.Mesh(new THREE.TorusGeometry((ri+ro)/2, (ro-ri)/2, 8, 40), mat);
-  m.position.set(x, y, z);
-  m.rotation.set(rx, ry, 0);
-  scene.add(m); return m;
-}
-
-// ── ROOM SHELL ────────────────────────────────────────────────────────────────
-// Wide open-plan: 18m wide × 12m deep, 3.5m ceiling
-const RW = 18, RD = 12, RH = 3.5;
-
-box(RW, 0.12, RD, floorMat, 0, -0.06, 0);           // floor
-box(RW, 0.08, RD, ceilMat,  0, RH+0.04, 0);         // ceiling
-box(RW, RH, 0.1, wallMat,   0, RH/2, -RD/2);        // back wall
-box(RW, RH, 0.1, wallMat,   0, RH/2,  RD/2);        // front wall
-box(0.1, RH, RD, wallMat,  -RW/2, RH/2, 0);         // left wall
-box(0.1, RH, RD, wallMat,   RW/2, RH/2, 0);         // right wall
-
-// Glossy floor grid lines (thin strips)
-for (let xi = -8; xi <= 8; xi += 2) box(0.02, 0.005, RD, new THREE.MeshStandardMaterial({ color: 0xd8dce8, roughness: 1 }), xi, 0.001, 0);
-for (let zi = -5; zi <= 5; zi += 2) box(RW, 0.005, 0.02, new THREE.MeshStandardMaterial({ color: 0xd8dce8, roughness: 1 }), 0, 0.001, zi);
-
-// ── ZONE FLOOR PADS ──────────────────────────────────────────────────────────
-// Space zone: left side,  z: -5 → -1   x: -8 → -2
-box(6, 0.015, 4, spaceFloor, -5, 0.002, -3);
-// Materials zone: centre, z: -5 → -1   x: -2 → 4
-box(6, 0.015, 4, matFloor,    1, 0.002, -3);
-// Bio zone: right side,   z: -5 → -1   x: 4 → 10
-box(6, 0.015, 4, bioFloor,    7, 0.002, -3);
-
-// ── ZONE DIVIDER PILLARS ─────────────────────────────────────────────────────
-// Slim glowing columns between zones
-[[-2, SPACE_COL, spaceAccent], [4, MAT_COL, matAccent]].forEach(([x, col, mat]) => {
-  cyl(0.06, 0.06, RH, 16, new THREE.MeshStandardMaterial({ color: 0xe0e4f0, roughness: 0.1, metalness: 0.8 }), x, RH/2, -3);
-  // Glowing ring at mid-height
-  ring(0.09, 0.13, mat, x, 1.8, -3, Math.PI/2, 0);
-  ring(0.09, 0.13, mat, x, 0.5, -3, Math.PI/2, 0);
-  const pl = new THREE.PointLight(col, 0.6, 3);
-  pl.position.set(x, 1.8, -3);
+function zoneLight(col, x, z, intensity, dist) {
+  const pl = new THREE.PointLight(col, intensity, dist);
+  pl.position.set(x, 2.8, z);
   scene.add(pl);
-});
-
-// ── CEILING LIGHT SYSTEM ─────────────────────────────────────────────────────
-// White ambient light bars across ceiling
-[-6, -2, 2, 6].forEach(x => {
-  box(0.1, 0.04, RD * 0.85, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9 }), x, RH - 0.06, 0);
-  const rl = new THREE.RectAreaLight(0xffffff, 5, 0.08, RD * 0.85);
-  rl.position.set(x, RH - 0.1, 0); rl.rotation.x = Math.PI / 2;
-  scene.add(rl);
-});
-// Zone coloured accent ceiling strips
-const stripData = [[-5, SPACE_COL], [1, MAT_COL], [7, BIO_COL]];
-stripData.forEach(([x, col]) => {
-  box(4.5, 0.03, 0.08, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.0 }), x, RH - 0.04, -3);
-  const cl = new THREE.PointLight(col, 1.0, 5);
-  cl.position.set(x, RH - 0.2, -3); scene.add(cl);
-});
-
-// ── ZONE LABEL SIGNS (floating, backlit panels) ───────────────────────────────
-function zoneSign(label, x, acMat, col) {
-  // Backlit panel
-  const panel = box(2.6, 0.5, 0.06, new THREE.MeshStandardMaterial({ color: 0xf0f4ff, roughness: 0.3, metalness: 0.2 }), x, 2.8, -5.88);
-  // Glowing edge stripe
-  box(2.6, 0.06, 0.02, acMat, x, 2.56, -5.85);
-  box(2.6, 0.06, 0.02, acMat, x, 3.04, -5.85);
-  // Light behind sign
-  const sl = new THREE.PointLight(col, 1.2, 2.5);
-  sl.position.set(x, 2.8, -5.6); scene.add(sl);
-  // Canvas texture for text
-  const canvas = document.createElement('canvas');
-  canvas.width = 512; canvas.height = 96;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#f0f4ff';
-  ctx.fillRect(0, 0, 512, 96);
-  ctx.fillStyle = '#' + col.toString(16).padStart(6, '0');
-  ctx.font = 'bold 52px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, 256, 48);
-  const tex = new THREE.CanvasTexture(canvas);
-  const textMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.5, 0.45),
-    new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.4 })
-  );
-  textMesh.position.set(x, 2.8, -5.83);
-  scene.add(textMesh);
+  return pl;
 }
-zoneSign('SPACE',            -5, spaceAccent, SPACE_COL);
-zoneSign('MATERIALS SCIENCE', 1, matAccent,   MAT_COL);
-zoneSign('BIOCHEMISTRY',       7, bioAccent,   BIO_COL);
+zoneLight(0x4f8ef7, -5, -3, 2.8, 8);
+zoneLight(0x00d4aa,  1, -3, 2.8, 8);
+zoneLight(0xb06aff,  7, -3, 2.8, 8);
+zoneLight(0x8899cc,  0,  2, 1.2, 6);
 
-// ── FUTURISTIC DESK FUNCTION ──────────────────────────────────────────────────
-function futuristicDesk(cx, cz, acMat, screenCol) {
-  // Desk surface - white glass-like
-  box(2.2, 0.05, 0.95, deskMat, cx, 0.75, cz);
-  // Thin leg frames
-  [[-0.95, -0.38],[0.95, -0.38],[-0.95, 0.38],[0.95, 0.38]].forEach(([dx, dz]) => {
-    box(0.04, 0.75, 0.04, metalMat, cx+dx, 0.375, cz+dz);
+// ── SHARED MATERIALS ─────────────────────────────────────────────────────────
+// MeshLambertMaterial is the right choice for Quest — no specular calculation.
+// Sharing material instances across many meshes is critical for batching.
+const M = {
+  wall:  new THREE.MeshLambertMaterial({ color: 0x0e1525 }),
+  floor: new THREE.MeshLambertMaterial({ color: 0x080c18 }),
+  ceil:  new THREE.MeshLambertMaterial({ color: 0x090c18 }),
+  metal: new THREE.MeshLambertMaterial({ color: 0x3a4060 }),
+  desk:  new THREE.MeshLambertMaterial({ color: 0x131c30 }),
+  chair: new THREE.MeshLambertMaterial({ color: 0x0e1420 }),
+  scr:   new THREE.MeshLambertMaterial({ color: 0x020408 }),
+  white: new THREE.MeshLambertMaterial({ color: 0xc8d4f0 }),
+  ceilGlow: new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x808090, emissiveIntensity: 0.8 }),
+  flask:    new THREE.MeshLambertMaterial({ color: 0x88ccff, transparent: true, opacity: 0.5 }),
+  star:     new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1 }),
+  planet:   new THREE.MeshLambertMaterial({ color: 0x2a5ab0, emissive: 0x0a1840, emissiveIntensity: 0.6 }),
+  crystal:  new THREE.MeshLambertMaterial({ color: 0x00d4aa, emissive: 0x006644, emissiveIntensity: 0.7, transparent: true, opacity: 0.85 }),
+  helix1:   new THREE.MeshLambertMaterial({ color: 0xb06aff, emissive: 0x4a2080, emissiveIntensity: 0.7 }),
+  helix2:   new THREE.MeshLambertMaterial({ color: 0xff70cc, emissive: 0x801040, emissiveIntensity: 0.5 }),
+  spaceAcc: new THREE.MeshLambertMaterial({ color: 0x4f8ef7, emissive: 0x1a3a80, emissiveIntensity: 1 }),
+  matAcc:   new THREE.MeshLambertMaterial({ color: 0x00d4aa, emissive: 0x006644, emissiveIntensity: 1 }),
+  bioAcc:   new THREE.MeshLambertMaterial({ color: 0xb06aff, emissive: 0x4a2080, emissiveIntensity: 1 }),
+  spaceGlo: new THREE.MeshLambertMaterial({ color: 0x4f8ef7, emissive: 0x1a3a80, emissiveIntensity: 1.2 }),
+  matGlo:   new THREE.MeshLambertMaterial({ color: 0x00d4aa, emissive: 0x006644, emissiveIntensity: 1.2 }),
+  bioGlo:   new THREE.MeshLambertMaterial({ color: 0xb06aff, emissive: 0x4a2080, emissiveIntensity: 1.2 }),
+  spaceFlr: new THREE.MeshLambertMaterial({ color: 0x090e1e }),
+  matFlr:   new THREE.MeshLambertMaterial({ color: 0x06100e }),
+  bioFlr:   new THREE.MeshLambertMaterial({ color: 0x0c0814 }),
+  win:      new THREE.MeshLambertMaterial({ color: 0x4a8ab0, emissive: 0x1a3858, emissiveIntensity: 0.8, transparent: true, opacity: 0.3 }),
+};
+
+// ── SHARED GEOMETRIES ────────────────────────────────────────────────────────
+// Reusing geometry instances saves memory and avoids redundant uploads to GPU
+const G = {
+  box:   new THREE.BoxGeometry(1, 1, 1),
+  sph:   new THREE.SphereGeometry(1, 8, 8),     // 8 segments = fine for Quest
+  cyl:   new THREE.CylinderGeometry(1, 1, 1, 8),
+  ico:   new THREE.IcosahedronGeometry(1, 0),   // detail 0 = fewest triangles
+  torus: new THREE.TorusGeometry(1, 0.05, 6, 20),
+  plane: new THREE.PlaneGeometry(1, 1),
+};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function add(geo, mat, x, y, z, sx, sy, sz, rx=0, ry=0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  m.rotation.set(rx, ry, 0);
+  scene.add(m);
+  return m;
+}
+const box  = (mat, x, y, z, w, h, d, ry=0) => add(G.box,   mat, x, y, z, w, h, d, 0, ry);
+const sph  = (mat, x, y, z, r)             => add(G.sph,   mat, x, y, z, r, r, r);
+const cyl  = (mat, x, y, z, r, h)          => add(G.cyl,   mat, x, y, z, r, h, r);
+const tor  = (mat, x, y, z, r, rx=0, ry=0) => add(G.torus, mat, x, y, z, r, r, r, rx, ry);
+const ico  = (mat, x, y, z, r)             => add(G.ico,   mat, x, y, z, r, r, r);
+const pln  = (mat, x, y, z, w, h, ry=0)    => add(G.plane, mat, x, y, z, w, h, 1, 0, ry);
+
+// ── ROOM SHELL ───────────────────────────────────────────────────────────────
+const RW=18, RD=12, RH=3.5;
+box(M.floor,  0, -0.06, 0,   RW, 0.12, RD);
+box(M.ceil,   0, RH+0.04, 0, RW, 0.08, RD);
+box(M.wall,   0, RH/2, -RD/2, RW, RH, 0.12);
+box(M.wall,   0, RH/2,  RD/2, RW, RH, 0.12);
+box(M.wall, -RW/2, RH/2, 0, 0.12, RH, RD);
+box(M.wall,  RW/2, RH/2, 0, 0.12, RH, RD);
+
+// Floor grid (just 16 thin boxes — cheap)
+for (let i=-8; i<=8; i+=2) box(M.spaceAcc, i, 0.002, 0, 0.012, 0.003, RD);
+for (let i=-5; i<=5; i+=2) box(M.spaceAcc, 0, 0.002, i, RW, 0.003, 0.012);
+
+// Zone floor pads
+box(M.spaceFlr, -5, 0.003, -3, 6, 0.01, 4);
+box(M.matFlr,    1, 0.003, -3, 6, 0.01, 4);
+box(M.bioFlr,    7, 0.003, -3, 6, 0.01, 4);
+
+// Ceiling light strips
+box(M.ceilGlow, -6, RH-0.06, 0, 0.08, 0.03, RD*0.85);
+box(M.ceilGlow,  0, RH-0.06, 0, 0.08, 0.03, RD*0.85);
+box(M.ceilGlow,  6, RH-0.06, 0, 0.08, 0.03, RD*0.85);
+
+// Zone ceiling accents
+box(M.spaceAcc, -5, RH-0.04, -3, 4.5, 0.02, 0.06);
+box(M.matAcc,    1, RH-0.04, -3, 4.5, 0.02, 0.06);
+box(M.bioAcc,    7, RH-0.04, -3, 4.5, 0.02, 0.06);
+
+// Divider pillars
+[-2, 4].forEach(x => {
+  box(M.metal, x, RH/2, -3, 0.12, RH, 0.12);
+  tor(M.spaceAcc, x, 1.8, -3, 0.5, Math.PI/2);
+});
+
+// Windows (emissive panels — no extra lights)
+[-2, 2].forEach(z => {
+  box(M.win,  RW/2-0.02, 1.9, z, 0.05, 1.8, 2.5);
+  box(M.win, -RW/2+0.02, 1.9, z, 0.05, 1.8, 2.5);
+});
+
+// ── ZONE LABEL SIGNS ─────────────────────────────────────────────────────────
+function makeSign(label, col) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 80;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0d1525';
+  ctx.fillRect(0, 0, 512, 80);
+  ctx.strokeStyle = '#' + col.toString(16).padStart(6,'0');
+  ctx.lineWidth = 3;
+  ctx.strokeRect(4, 4, 504, 72);
+  ctx.fillStyle = '#' + col.toString(16).padStart(6,'0');
+  ctx.font = 'bold 38px Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, 256, 40);
+  const tex = new THREE.CanvasTexture(c);
+  return new THREE.MeshLambertMaterial({ map: tex });
+}
+[[  'SPACE',              0x4f8ef7, -5, M.spaceAcc],
+ ['MATERIALS SCIENCE',   0x00d4aa,  1, M.matAcc  ],
+ ['BIOCHEMISTRY',        0xb06aff,  7, M.bioAcc  ]].forEach(([lbl, col, x, acc]) => {
+  pln(makeSign(lbl, col), x, 2.85, -5.87, 2.6, 0.42);
+  box(acc, x, 2.62, -5.84, 2.6, 0.04, 0.012);
+  box(acc, x, 3.08, -5.84, 2.6, 0.04, 0.012);
+});
+
+// ── DESKS ────────────────────────────────────────────────────────────────────
+function desk(cx, cz, acc, glo) {
+  box(M.desk, cx, 0.75, cz, 2.2, 0.05, 0.95);
+  [[-0.95,-0.38],[0.95,-0.38],[-0.95,0.38],[0.95,0.38]].forEach(([dx,dz]) => {
+    box(M.metal, cx+dx, 0.375, cz+dz, 0.05, 0.75, 0.05);
   });
-  // Accent edge strip on desk front
-  box(2.2, 0.025, 0.02, acMat, cx, 0.775, cz + 0.485);
-  // Monitor
-  const grp = new THREE.Group();
-  // screen
-  const scrMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.018), screenMat);
-  grp.add(scrMesh);
-  // screen glow
-  const scrGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.36),
-    new THREE.MeshStandardMaterial({ color: screenCol, emissive: screenCol, emissiveIntensity: 0.7 }));
-  scrGlow.position.z = 0.012;
-  grp.add(scrGlow);
-  // thin bezel
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.45, 0.014),
-    new THREE.MeshStandardMaterial({ color: 0xe0e4f0, roughness: 0.1, metalness: 0.8 }));
-  bezel.position.set(0, 0, -0.008);
-  grp.add(bezel);
-  // arm
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.03), metalMat);
-  neck.position.set(0, -0.33, 0.02);
-  grp.add(neck);
-  grp.position.set(cx, 1.16, cz - 0.3);
-  scene.add(grp);
-  // screen light
-  const ml = new THREE.PointLight(screenCol, 0.6, 0.8);
-  ml.position.set(cx, 1.16, cz - 0.2); scene.add(ml);
-  // Chair
-  box(0.55, 0.05, 0.5, chairMat, cx, 0.47, cz + 0.6);
-  box(0.55, 0.55, 0.05, chairMat, cx, 0.75, cz + 0.85);
-  cyl(0.035, 0.035, 0.42, 8, metalMat, cx, 0.22, cz + 0.6);
-  cyl(0.22, 0.25, 0.035, 6, metalMat, cx, 0.02, cz + 0.6);
+  box(acc, cx, 0.78, cz+0.485, 2.2, 0.018, 0.012);
+  box(M.metal, cx, 1.16, cz-0.30, 0.73, 0.45, 0.02);
+  box(glo, cx, 1.16, cz-0.285, 0.62, 0.36, 0.008);
+  box(M.metal, cx, 0.95, cz-0.28, 0.03, 0.22, 0.03);
+  box(M.chair, cx, 0.47, cz+0.6, 0.55, 0.05, 0.5);
+  box(M.chair, cx, 0.75, cz+0.85, 0.55, 0.55, 0.05);
+  cyl(M.metal, cx, 0.22, cz+0.6, 0.03, 0.42);
 }
-futuristicDesk(-5, -2.2, spaceAccent, SPACE_COL);
-futuristicDesk( 1, -2.2, matAccent,   MAT_COL);
-futuristicDesk( 7, -2.2, bioAccent,   BIO_COL);
+desk(-5, -2.2, M.spaceAcc, M.spaceGlo);
+desk( 1, -2.2, M.matAcc,   M.matGlo);
+desk( 7, -2.2, M.bioAcc,   M.bioGlo);
 
-// ── SPACE ZONE PROPS ─────────────────────────────────────────────────────────
-// Floating planet / orbital model
-const planetMesh = sphere(0.28, new THREE.MeshStandardMaterial({ color: 0x3a7bd5, roughness: 0.6, metalness: 0.2, emissive: 0x1a3a7a, emissiveIntensity: 0.3 }), -5, 1.9, -4.2);
-ring(0.38, 0.44, spaceAccent, -5, 1.9, -4.2, Math.PI/6, 0.3);
-ring(0.52, 0.56, new THREE.MeshStandardMaterial({ color: 0xaabbff, emissive: 0xaabbff, emissiveIntensity: 0.3 }), -5, 1.9, -4.2, Math.PI/4, 0.1);
-// Satellite dish shape (cone + disc)
-cyl(0.0, 0.3, 0.18, 16, new THREE.MeshStandardMaterial({ color: 0xd0d8f0, roughness: 0.3, metalness: 0.6 }), -7, 1.0, -4.5);
-cyl(0.015, 0.015, 0.35, 8, metalMat, -7, 1.25, -4.5);
-// Star field panel on back wall
-box(5.5, 3.1, 0.04, new THREE.MeshStandardMaterial({ color: 0x020510, roughness: 1.0, emissive: 0x060d30, emissiveIntensity: 0.5 }), -5, 1.7, -5.93);
-// Small star dots (spheres)
-for (let i = 0; i < 18; i++) {
-  const sx = -7.5 + Math.random() * 5;
-  const sy = 0.5 + Math.random() * 2.8;
-  const sz = -5.9;
-  sphere(0.015 + Math.random() * 0.02, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1 }), sx, sy, sz);
+// ── SPACE PROPS ──────────────────────────────────────────────────────────────
+const planetMesh = sph(M.planet, -5, 1.9, -4.2, 0.28);
+tor(M.spaceAcc, -5, 1.9, -4.2, 0.5, Math.PI/5, 0.3);
+// Dark star-field backdrop
+box(M.ceil, -5, 1.75, -5.91, 5.5, 3.0, 0.04);
+for (let i=0; i<12; i++)
+  sph(M.star, -7.4+Math.random()*5, 0.6+Math.random()*2.6, -5.88, 0.016+Math.random()*0.014);
+cyl(M.metal, -7, 0.95, -4.5, 0.26, 0.16);
+cyl(M.metal, -7, 1.18, -4.5, 0.012, 0.30);
+
+// ── MATERIALS SCIENCE PROPS ───────────────────────────────────────────────────
+const crystal = ico(M.crystal, 1, 1.85, -4.2, 0.22);
+[-0.38, 0, 0.38].forEach(dx => box(M.matAcc, 1+dx, 0.79, -2.6, 0.18, 0.012, 0.28));
+box(M.wall, 1, 1.75, -5.91, 3.5, 2.4, 0.04);
+[[-0.9,-0.5],[-0.3,-0.5],[0.3,-0.5],[0.9,-0.5],
+ [-0.9, 0.2],[-0.3, 0.2],[0.3, 0.2],[0.9, 0.2]].forEach(([dx,dy]) => {
+  box(M.matAcc, 1+dx, 1.75+dy, -5.88, 0.24, 0.24, 0.018);
+});
+
+// ── BIOCHEMISTRY PROPS ────────────────────────────────────────────────────────
+for (let i=0; i<12; i++) {
+  const t = i/11, a = t*Math.PI*4, y = 0.7+t*1.8, r=0.2;
+  sph(M.helix1, 7+Math.cos(a)*r,          y, -4.2+Math.sin(a)*r*0.5,  0.055);
+  sph(M.helix2, 7+Math.cos(a+Math.PI)*r,  y, -4.2+Math.sin(a+Math.PI)*r*0.5, 0.055);
+  if (i%3===0) box(M.bioAcc, 7, y, -4.2, 0.36, 0.010, 0.010);
 }
+cyl(M.flask, 6.5, 0.88, -2.5, 0.09, 0.22);
+cyl(M.flask, 7.2, 0.88, -2.5, 0.09, 0.22);
+sph(M.flask, 7.8, 0.87, -2.4, 0.10);
+box(M.wall, 7, 1.75, -5.91, 3.5, 2.4, 0.04);
+[-0.55,0,0.55].forEach(dx => box(M.bioAcc, 7+dx, 1.75, -5.88, 0.009, 1.8, 0.009));
+[-0.45,0,0.45].forEach(dy => box(M.bioAcc, 7, 1.75+dy, -5.88, 2.8, 0.009, 0.009));
 
-// ── MATERIALS SCIENCE ZONE PROPS ─────────────────────────────────────────────
-// Crystal / lattice structure (icosahedron)
-const crystalMat = new THREE.MeshStandardMaterial({ color: 0x00e5bb, emissive: 0x00c4a0, emissiveIntensity: 0.4, roughness: 0.1, metalness: 0.5, wireframe: false, transparent: true, opacity: 0.85 });
-const crystal = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), crystalMat);
-crystal.position.set(1, 1.85, -4.2);
-scene.add(crystal);
-// Lattice nodes
-[[0,0],[0.32,0.18],[-0.32,0.18],[0,-0.36]].forEach(([dx,dy]) => {
-  sphere(0.04, matAccent, 1 + dx, 1.85 + dy, -4.2);
-});
-// Sample trays on desk area
-[-0.4, 0, 0.4].forEach(dx => {
-  box(0.18, 0.02, 0.28, new THREE.MeshStandardMaterial({ color: 0xe0fff8, roughness: 0.3, metalness: 0.4 }), 1+dx, 0.79, -2.6);
-});
-// Wall panel (material samples grid)
-box(3.5, 2.4, 0.05, new THREE.MeshStandardMaterial({ color: 0xf0fff8, roughness: 0.5 }), 1, 1.7, -5.92);
-[[-1.0,-0.5],[-0.3,-0.5],[0.4,-0.5],[1.0,-0.5],[-1.0,0.2],[-0.3,0.2],[0.4,0.2],[1.0,0.2]].forEach(([dx,dy]) => {
-  box(0.28, 0.28, 0.04, new THREE.MeshStandardMaterial({ color: [0xaaffee,0x88ddcc,0x66bbaa,0x44aa99,0x22ccbb,0x11bbaa,0x55ddcc,0x33ccbb][Math.floor(Math.random()*8)], roughness: 0.3, metalness: 0.5 }), 1+dx, 1.7+dy, -5.89);
-});
-
-// ── BIOCHEMISTRY ZONE PROPS ───────────────────────────────────────────────────
-// DNA double helix (series of spheres + connectors)
-const helixMat1 = new THREE.MeshStandardMaterial({ color: BIO_COL, emissive: BIO_COL, emissiveIntensity: 0.5, roughness: 0.3 });
-const helixMat2 = new THREE.MeshStandardMaterial({ color: 0xff88cc, emissive: 0xff44aa, emissiveIntensity: 0.4, roughness: 0.3 });
-for (let i = 0; i < 18; i++) {
-  const t = i / 17;
-  const angle = t * Math.PI * 4;
-  const y = 0.6 + t * 2.0;
-  const r = 0.2;
-  sphere(0.055, helixMat1, 7 + Math.cos(angle) * r, y, -4.2 + Math.sin(angle) * r * 0.6);
-  sphere(0.055, helixMat2, 7 + Math.cos(angle + Math.PI) * r, y, -4.2 + Math.sin(angle + Math.PI) * r * 0.6);
-  if (i % 3 === 0) {
-    box(0.38, 0.015, 0.015, new THREE.MeshStandardMaterial({ color: 0xeeaaff, emissive: 0xcc88ff, emissiveIntensity: 0.4 }), 7, y, -4.2);
-  }
-}
-// Flask / beaker shapes
-cyl(0.08, 0.12, 0.25, 16, new THREE.MeshStandardMaterial({ color: 0xddeeff, roughness: 0.05, metalness: 0.0, transparent: true, opacity: 0.7 }), 6.5, 0.9, -2.5);
-cyl(0.09, 0.09, 0.22, 16, new THREE.MeshStandardMaterial({ color: 0xeeffdd, roughness: 0.05, transparent: true, opacity: 0.6 }), 7.2, 0.88, -2.5);
-sphere(0.1, new THREE.MeshStandardMaterial({ color: 0xffddee, roughness: 0.05, transparent: true, opacity: 0.6 }), 7.8, 0.88, -2.4);
-// Bio wall panel
-box(3.5, 2.4, 0.05, new THREE.MeshStandardMaterial({ color: 0xfdf0ff, roughness: 0.5 }), 7, 1.7, -5.92);
-// Circuit-like lines on bio wall
-[-0.6, 0, 0.6].forEach(dx => {
-  box(0.01, 1.8, 0.02, new THREE.MeshStandardMaterial({ color: BIO_COL, emissive: BIO_COL, emissiveIntensity: 0.5 }), 7+dx, 1.7, -5.89);
-});
-[-0.5, 0, 0.5].forEach(dy => {
-  box(2.8, 0.01, 0.02, new THREE.MeshStandardMaterial({ color: BIO_COL, emissive: BIO_COL, emissiveIntensity: 0.3 }), 7, 1.7+dy, -5.89);
-});
-
-// ── SHARED COLLABORATION AREA (front / centre) ────────────────────────────────
-// Long conference table
-box(5.0, 0.06, 1.2, deskMat, 0, 0.75, 2.5);
-[[-2.1,-0.5],[2.1,-0.5],[-2.1,0.5],[2.1,0.5]].forEach(([dx,dz]) => {
-  box(0.05, 0.75, 0.05, metalMat, dx, 0.375, 2.5+dz);
-});
-// Chairs around table
+// ── COLLAB TABLE ─────────────────────────────────────────────────────────────
+box(M.desk, 0, 0.75, 2.5, 5.0, 0.06, 1.2);
+[[-2,-0.5],[2,-0.5],[-2,0.5],[2,0.5]].forEach(([dx,dz]) =>
+  box(M.metal, dx, 0.375, 2.5+dz, 0.05, 0.75, 0.05));
 [-1.5,-0.5,0.5,1.5].forEach(dx => {
-  box(0.5, 0.04, 0.45, chairMat, dx, 0.46, 3.4);
-  box(0.5, 0.04, 0.45, chairMat, dx, 0.46, 1.6);
-  box(0.5, 0.45, 0.04, chairMat, dx, 0.69, 3.62);
-  box(0.5, 0.45, 0.04, chairMat, dx, 0.69, 1.38);
-  cyl(0.03, 0.03, 0.42, 8, metalMat, dx, 0.22, 3.4);
-  cyl(0.03, 0.03, 0.42, 8, metalMat, dx, 0.22, 1.6);
+  box(M.chair, dx, 0.47, 3.4, 0.5, 0.05, 0.45);
+  box(M.chair, dx, 0.47, 1.6, 0.5, 0.05, 0.45);
 });
-// Central table light strip
-box(4.5, 0.02, 0.08, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.8 }), 0, 0.79, 2.5);
-const tableLight = new THREE.PointLight(0xffffff, 1.5, 3.5);
-tableLight.position.set(0, 1.8, 2.5); scene.add(tableLight);
+box(M.ceilGlow, 0, 0.79, 2.5, 4.5, 0.015, 0.07);
 
-// Large display screen on front wall
-box(4.5, 2.0, 0.06, screenMat, 0, 2.1, 5.91);
-box(4.5, 2.0, 0.02, new THREE.MeshStandardMaterial({ color: 0x0a1a3a, emissive: 0x0a1a4a, emissiveIntensity: 0.5 }), 0, 2.1, 5.88);
-box(4.55, 2.06, 0.04, metalMat, 0, 2.1, 5.94);
+// Front screen
+box(M.scr,     0, 2.1, 5.91, 4.5, 2.0, 0.06);
+box(M.spaceGlo, 0, 2.1, 5.875, 4.3, 1.82, 0.008);
+box(M.metal,   0, 2.1, 5.93,  4.55, 2.06, 0.018);
 
-// ── WINDOWS (large, light-filled) ────────────────────────────────────────────
-// Right wall windows
-[-2, 2].forEach(z => {
-  box(0.06, 1.8, 2.5, glassMat, 8.94, 1.9, z);
-  const wl = new THREE.RectAreaLight(0xe8f4ff, 4, 2.5, 1.8);
-  wl.position.set(8.5, 1.9, z); wl.rotation.y = -Math.PI/2; scene.add(wl);
-  box(0.02, 1.85, 2.55, new THREE.MeshStandardMaterial({ color: 0xc8d8f0, roughness: 0.02, transparent: true, opacity: 0.12 }), 8.95, 1.9, z);
-});
-// Left wall windows
-[-2, 2].forEach(z => {
-  box(0.06, 1.8, 2.5, glassMat, -8.94, 1.9, z);
-  const wl = new THREE.RectAreaLight(0xe8f4ff, 4, 2.5, 1.8);
-  wl.position.set(-8.5, 1.9, z); wl.rotation.y = Math.PI/2; scene.add(wl);
-});
-
-// ── LIGHTING ──────────────────────────────────────────────────────────────────
-const ambient = new THREE.AmbientLight(0x0d1530, 2.0);
-scene.add(ambient);
-
-const sun = new THREE.DirectionalLight(0x8899cc, 0.4);
-sun.position.set(5, 8, 4);
-sun.castShadow = true;
-sun.shadow.mapSize.width = 2048; sun.shadow.mapSize.height = 2048;
-scene.add(sun);
-
-// Animatables
-const pendantLight = new THREE.PointLight(0xffffff, 0.5, 4);
-pendantLight.position.set(0, 3.2, 0); scene.add(pendantLight);
-
-const globe = crystal; // reuse reference for animation
-
-// ── Window resize ────────────────────────────────────────────────────────────
+// ── RESIZE ───────────────────────────────────────────────────────────────────
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(innerWidth, innerHeight);
 });
 
-// ── Desktop Controls ─────────────────────────────────────────────────────────
-let yaw = 0, pitch = 0;
-let pointerLocked = false;
+// ── DESKTOP CONTROLS ─────────────────────────────────────────────────────────
+let yaw = 0, pitch = 0, locked = false;
 const keys = {};
-
 document.addEventListener('keydown', e => keys[e.code] = true);
-document.addEventListener('keyup', e => keys[e.code] = false);
-
-document.addEventListener('pointerlockchange', () => {
-  pointerLocked = !!document.pointerLockElement;
-});
+document.addEventListener('keyup',   e => keys[e.code] = false);
+document.addEventListener('pointerlockchange', () => { locked = !!document.pointerLockElement; });
 renderer.domElement.addEventListener('click', () => {
   if (!renderer.xr.isPresenting) renderer.domElement.requestPointerLock();
 });
 document.addEventListener('mousemove', e => {
-  if (!pointerLocked) return;
-  yaw -= e.movementX * 0.002;
-  pitch -= e.movementY * 0.002;
-  pitch = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, pitch));
+  if (!locked) return;
+  yaw   -= e.movementX * 0.002;
+  pitch  = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * 0.002));
 });
 
-function updateDesktopControls(dt) {
+function desktopMove(dt) {
   if (renderer.xr.isPresenting) return;
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
-
-  const speed = 2.5 * dt;
-  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-
-  if (keys['KeyW'] || keys['ArrowUp'])    rig.position.addScaledVector(fwd, speed);
-  if (keys['KeyS'] || keys['ArrowDown'])  rig.position.addScaledVector(fwd, -speed);
-  if (keys['KeyA'] || keys['ArrowLeft'])  rig.position.addScaledVector(right, -speed);
-  if (keys['KeyD'] || keys['ArrowRight']) rig.position.addScaledVector(right, speed);
-
+  const spd = 2.5 * dt;
+  const fwd   = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = new THREE.Vector3( Math.cos(yaw), 0, -Math.sin(yaw));
+  if (keys['KeyW']||keys['ArrowUp'])    rig.position.addScaledVector(fwd,   spd);
+  if (keys['KeyS']||keys['ArrowDown'])  rig.position.addScaledVector(fwd,  -spd);
+  if (keys['KeyA']||keys['ArrowLeft'])  rig.position.addScaledVector(right, -spd);
+  if (keys['KeyD']||keys['ArrowRight']) rig.position.addScaledVector(right,  spd);
   clampRig();
-  hudPos.textContent = `x:${rig.position.x.toFixed(1)} z:${rig.position.z.toFixed(1)}`;
 }
 
-// ── XR Controller / Thumbstick Controls ──────────────────────────────────────
-// Quest Touch controllers axis layout:
-//   axes[0] = touchpad X (unused on Touch)
-//   axes[1] = touchpad Y (unused on Touch)
-//   axes[2] = thumbstick X  ← we use this
-//   axes[3] = thumbstick Y  ← we use this
-// Left controller  → translate (walk/strafe)
-// Right controller → rotate (yaw)
-const MOVE_SPEED = 2.5;
-const TURN_SPEED = 1.6;
-const DEAD_ZONE  = 0.15;
+// ── XR THUMBSTICK CONTROLS ───────────────────────────────────────────────────
+// Quest Touch Pro / Touch controllers:
+//   Left  axes[2] = thumbstick X (strafe)
+//   Left  axes[3] = thumbstick Y (walk, negative = forward)
+//   Right axes[2] = thumbstick X (turn)
+const MOVE_SPD = 2.2, TURN_SPD = 1.5, DEAD = 0.14;
 
-function readAxis(axes, idx) {
-  const v = axes[idx] ?? 0;
-  return Math.abs(v) > DEAD_ZONE ? v : 0;
+function axisVal(axes, i) {
+  const v = (axes && axes[i] != null) ? axes[i] : 0;
+  return Math.abs(v) > DEAD ? v : 0;
 }
 
-function updateXRControls(dt, frame) {
+function xrMove(dt, frame) {
   if (!renderer.xr.isPresenting || !frame) return;
   const session = renderer.xr.getSession();
-  if (!session) return;
+  if (!session || !session.inputSources) return;
 
-  // Head-relative forward direction (projected onto XZ plane)
-  const camQuat = new THREE.Quaternion();
-  camera.getWorldQuaternion(camQuat);
-  // Also factor in rig yaw so turning works correctly
-  const rigQuat = new THREE.Quaternion();
-  rig.getWorldQuaternion(rigQuat);
+  const q = new THREE.Quaternion();
+  camera.getWorldQuaternion(q);
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+  fwd.y = 0;
+  if (fwd.lengthSq() > 0.0001) fwd.normalize();
+  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0,1,0)).normalize();
 
-  const forward = new THREE.Vector3(0, 0, -1)
-    .applyQuaternion(camQuat);
-  forward.y = 0;
-  if (forward.lengthSq() > 0.001) forward.normalize();
-  const right = new THREE.Vector3()
-    .crossVectors(forward, new THREE.Vector3(0, 1, 0))
-    .normalize();
-
-  for (const source of session.inputSources) {
-    if (!source.gamepad) continue;
-    const axes = source.gamepad.axes;
-
-    if (source.handedness === 'left') {
-      // axes[2] = thumbstick X (strafe), axes[3] = thumbstick Y (walk)
-      const moveX = readAxis(axes, 2);
-      const moveY = readAxis(axes, 3);
-      if (moveY !== 0) rig.position.addScaledVector(forward, -moveY * MOVE_SPEED * dt);
-      if (moveX !== 0) rig.position.addScaledVector(right,    moveX * MOVE_SPEED * dt);
+  for (const src of session.inputSources) {
+    if (!src.gamepad) continue;
+    const ax = src.gamepad.axes;
+    if (src.handedness === 'left') {
+      const mx = axisVal(ax, 2), my = axisVal(ax, 3);
+      if (my !== 0) rig.position.addScaledVector(fwd,  -my * MOVE_SPD * dt);
+      if (mx !== 0) rig.position.addScaledVector(right,  mx * MOVE_SPD * dt);
     }
-
-    if (source.handedness === 'right') {
-      // axes[2] = thumbstick X (turn left/right)
-      const turnX = readAxis(axes, 2);
-      if (turnX !== 0) rig.rotation.y -= turnX * TURN_SPEED * dt;
+    if (src.handedness === 'right') {
+      const tx = axisVal(ax, 2);
+      if (tx !== 0) rig.rotation.y -= tx * TURN_SPD * dt;
     }
   }
-
   clampRig();
 }
 
 function clampRig() {
-  rig.position.x = Math.max(-8.5, Math.min(8.5, rig.position.x));
-  rig.position.z = Math.max(-5.8, Math.min(5.8, rig.position.z));
+  rig.position.x = Math.max(-8.4, Math.min(8.4, rig.position.x));
+  rig.position.z = Math.max(-5.7, Math.min(5.7, rig.position.z));
   rig.position.y = 0;
 }
 
-// ── Animations ────────────────────────────────────────────────────────────────
-let lastTime = 0;
-function animate(time, frame) {
-  const dt = Math.min((time - lastTime) / 1000, 0.1);
-  lastTime = time;
-  updateDesktopControls(dt);
-  updateXRControls(dt, frame);
-  // Spin the crystal / icosahedron
-  if (crystal) { crystal.rotation.y += 0.008; crystal.rotation.x += 0.004; }
-  // Spin the planet
-  if (planetMesh) planetMesh.rotation.y += 0.005;
-  renderer.render(scene, camera);
-}
-renderer.setAnimationLoop(animate);
+// ── ANIMATION LOOP ───────────────────────────────────────────────────────────
+// setAnimationLoop is the correct hook for WebXR — never use requestAnimationFrame
+// dt is capped at 50ms to avoid position jumps after tab switching
+let last = 0, frame2 = false;
+renderer.setAnimationLoop((time, frame) => {
+  const dt = Math.min((time - last) / 1000, 0.05);
+  last = time;
 
-// ── Buttons ──────────────────────────────────────────────────────────────────
-document.getElementById('enterVR').addEventListener('click', async () => {
+  desktopMove(dt);
+  xrMove(dt, frame);
+
+  // Throttled animations — only update every other frame
+  frame2 = !frame2;
+  if (frame2) {
+    crystal.rotation.y  += 0.014;
+    crystal.rotation.x  += 0.007;
+    planetMesh.rotation.y += 0.006;
+  }
+
+  renderer.render(scene, camera);
+});
+
+// ── VR / DESKTOP BUTTONS ─────────────────────────────────────────────────────
+const statusEl  = document.getElementById('status');
+const overlayEl = document.getElementById('overlay');
+
+document.getElementById('btnVR').addEventListener('click', async () => {
   if (!navigator.xr) {
-    statusEl.textContent = '⚠ WebXR not available. Use Meta Quest Browser.';
+    statusEl.textContent = 'WebXR not available. Use Meta Quest Browser.';
     return;
   }
   const supported = await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
   if (!supported) {
-    statusEl.textContent = '⚠ Immersive VR not supported on this device/browser.';
+    statusEl.textContent = 'Immersive VR not supported on this device.';
     return;
   }
   try {
     const session = await navigator.xr.requestSession('immersive-vr', {
-      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+      optionalFeatures: ['local-floor', 'bounded-floor']
     });
     renderer.xr.setSession(session);
-    overlay.style.display = 'none';
-    hud.style.display = 'none';
-    controlsHint.style.display = 'none';
-    statusEl.textContent = '';
-    session.addEventListener('end', () => {
-      overlay.style.display = 'flex';
-    });
+    overlayEl.style.display = 'none';
+    session.addEventListener('end', () => { overlayEl.style.display = 'flex'; });
   } catch(e) {
-    statusEl.textContent = '⚠ Could not start VR: ' + e.message;
+    statusEl.textContent = 'VR error: ' + e.message;
   }
 });
 
-document.getElementById('enterDesktop').addEventListener('click', () => {
-  overlay.style.display = 'none';
-  hud.style.display = 'block';
-  controlsHint.style.display = 'block';
-  statusEl.textContent = 'Click the scene to lock your mouse pointer';
+document.getElementById('btnDesktop').addEventListener('click', () => {
+  overlayEl.style.display = 'none';
+  document.getElementById('hint').style.display = 'block';
 });
 </script>
 </body>
